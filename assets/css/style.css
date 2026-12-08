@@ -3469,3 +3469,339 @@ body {
     gap: 10px;
   }
 }
+
+/* Responsive consistency pass */
+html {
+  overflow-x: clip;
+  scroll-padding-top: 88px;
+}
+
+body {
+  overflow-x: clip;
+}
+
+img,
+svg,
+video {
+  max-width: 100%;
+}
+
+.section,
+#services,
+#portfolio,
+#about,
+#testimonials,
+#contact,
+#github {
+  scroll-margin-top: 88px;
+}
+
+.container,
+.section > .container,
+.project-grid > *,
+.service-grid > *,
+.testimonial-list > *,
+.work-process-grid > *,
+.github-repos > * {
+  min-width: 0;
+}
+
+h1,
+h2,
+h3,
+.project-detail-lead,
+.project-card > p,
+.testimonial-card blockquote,
+.work-process-heading > p:last-child,
+.github-repos p {
+  overflow-wrap: anywhere;
+}
+
+.github-heatmap {
+  display: grid;
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+  gap: clamp(3px, .7vw, 8px);
+}
+
+.github-heatmap span {
+  min-width: 0;
+  aspect-ratio: 1;
+}
+
+.github-repos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.github-repos article {
+  min-width: 0;
+  padding: clamp(16px, 2vw, 24px);
+  overflow-wrap: anywhere;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.github-repos article h3 {
+  overflow-wrap: anywhere;
+}
+
+.github-repos article a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--gold-strong);
+}
+
+.project-image-visual img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.project-filter button,
+.project-links a,
+.project-detail-actions .btn,
+.testimonial-form-actions button,
+.contact-form .btn,
+.contact-socials a,
+.site-footer .site-footer-links a {
+  min-height: 44px;
+}
+
+.text-link,
+.back-link,
+.site-footer-bottom a,
+.work-process-cta .btn-primary {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.testimonial-form-close {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+@media (min-width: 1025px) {
+  .project-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1024px) {
+  .project-grid,
+  .github-repos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .project-detail-hero-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, .9fr);
+    gap: clamp(24px, 4vw, 48px);
+  }
+
+  .project-detail-art,
+  .project-detail-image {
+    min-height: 300px;
+  }
+
+  #contact .contact-grid {
+    gap: clamp(32px, 5vw, 56px);
+  }
+}
+
+@media (max-width: 900px) {
+  .project-detail-hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .project-detail-art,
+  .project-detail-image {
+    min-height: 0;
+    aspect-ratio: 16 / 10;
+    max-height: 440px;
+  }
+
+  .project-story-grid {
+    grid-template-columns: minmax(0, .45fr) minmax(0, 1fr);
+    gap: clamp(24px, 6vw, 64px);
+  }
+
+  .contact-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .section {
+    padding-block: clamp(52px, 9vw, 68px);
+  }
+
+  .section-heading {
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .github-repos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .github-heatmap {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+
+  .proof-grid,
+  .project-grid,
+  .testimonial-list,
+  .work-process-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .service-grid,
+  #services .service-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .proof-grid p {
+    padding: 10px 0;
+  }
+
+  .proof-grid p + p {
+    border-top: 1px solid rgba(255, 255, 255, .08);
+    border-left: 0;
+  }
+
+  .project-story-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  .project-story-meta {
+    position: static;
+  }
+
+  .project-story-content {
+    gap: 48px;
+  }
+
+  .project-story-content article > p:last-child {
+    overflow-wrap: anywhere;
+  }
+
+  .project-detail-actions {
+    gap: 8px;
+    margin-top: 24px;
+  }
+
+  .project-detail-actions .btn {
+    flex: 1 1 140px;
+  }
+
+  .site-footer-bottom {
+    gap: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .container {
+    width: calc(100% - 32px);
+  }
+
+  #services .container {
+    width: calc(100% - 32px);
+  }
+
+  .section-heading h2,
+  #services .services-heading h2,
+  #portfolio .section-heading h2,
+  #testimonials .section-heading h2 {
+    font-size: clamp(1.8rem, 9vw, 2.45rem);
+    line-height: 1.08;
+  }
+
+  .section-intro,
+  .services-intro {
+    font-size: .92rem;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+  }
+
+  .project-grid,
+  .service-grid,
+  .testimonial-list,
+  .github-repos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .project-card,
+  .service-grid .svc-card,
+  .testimonial-card {
+    min-width: 0;
+  }
+
+  .project-visual {
+    height: auto;
+    min-height: 180px;
+    aspect-ratio: 16 / 10;
+  }
+
+  .project-card-title {
+    min-width: 0;
+    align-items: flex-start;
+  }
+
+  .project-links {
+    gap: 8px 14px;
+  }
+
+  .project-links a {
+    min-height: 44px;
+  }
+
+  .contact-socials {
+    gap: 8px;
+  }
+
+  .contact-socials a {
+    min-height: 44px;
+  }
+
+  .contact-form {
+    padding: 18px;
+  }
+
+  .contact-form input,
+  .contact-form textarea,
+  .testimonial-form input,
+  .testimonial-form textarea,
+  .testimonial-form select {
+    min-height: 48px;
+    font-size: 16px;
+  }
+
+  .contact-form textarea,
+  .testimonial-form textarea {
+    min-height: 132px;
+  }
+
+  .site-footer .site-footer-links {
+    gap: 8px;
+  }
+
+  .site-footer .site-footer-links a {
+    min-height: 44px;
+  }
+
+  .chat-widget {
+    right: 16px;
+    bottom: max(16px, env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

@@ -31,6 +31,7 @@ export default function HeroSection({ hero, heroCtaHref, roleParts, availability
   const [displayed, setDisplayed] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [reduceMotion, setReduceMotion] = useState(false);
   const imgRef = useRef<HTMLImageElement>(null);
 
   useEffect(() => {
@@ -38,9 +39,17 @@ export default function HeroSection({ hero, heroCtaHref, roleParts, availability
     return () => clearTimeout(t);
   }, []);
 
+  useEffect(() => {
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const syncPreference = () => setReduceMotion(preference.matches);
+    syncPreference();
+    preference.addEventListener("change", syncPreference);
+    return () => preference.removeEventListener("change", syncPreference);
+  }, []);
+
   // typewriter — only if multiple roles
   useEffect(() => {
-    if (roleParts.length <= 1) return;
+    if (roleParts.length <= 1 || reduceMotion) return;
     const current = roleParts[roleIndex];
     let timer: ReturnType<typeof setTimeout>;
     if (!isDeleting && displayed.length < current.length) {
@@ -54,21 +63,24 @@ export default function HeroSection({ hero, heroCtaHref, roleParts, availability
       setRoleIndex((p) => (p + 1) % roleParts.length);
     }
     return () => clearTimeout(timer);
-  }, [displayed, isDeleting, roleIndex, roleParts]);
+  }, [displayed, isDeleting, reduceMotion, roleIndex, roleParts]);
 
   // subtle mouse parallax on image only
   useEffect(() => {
+    if (!window.matchMedia("(pointer: fine) and (prefers-reduced-motion: no-preference)").matches) return;
     const onMove = (e: MouseEvent) => {
       if (!imgRef.current) return;
       const x = (e.clientX / window.innerWidth - 0.5) * 16;
       const y = (e.clientY / window.innerHeight - 0.5) * 10;
       imgRef.current.style.transform = `scale(1.06) translate(${x}px, ${y}px)`;
     };
-    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mousemove", onMove, { passive: true });
     return () => window.removeEventListener("mousemove", onMove);
   }, []);
 
-  const roleText = roleParts.length > 1 ? displayed : (roleParts[0] || hero.role);
+  const roleText = roleParts.length > 1
+    ? (reduceMotion ? roleParts[0] : displayed)
+    : (roleParts[0] || hero.role);
   const [firstName, ...lastName] = hero.name.trim().split(/\s+/);
 
   return (
@@ -253,6 +265,7 @@ export default function HeroSection({ hero, heroCtaHref, roleParts, availability
           margin:0 0 1.45rem;
           min-height:1.6em;
           display:flex;
+          flex-wrap:wrap;
           align-items:center;
           gap:4px;
           letter-spacing:-.01em;
@@ -411,7 +424,7 @@ export default function HeroSection({ hero, heroCtaHref, roleParts, availability
           .h26 { min-height:760px; min-height:100svh; }
           .h26-content {
             justify-content:center;
-            padding:7.25rem 1.5rem 2.25rem;
+            padding:7.25rem clamp(1rem, 6vw, 1.5rem) 2.25rem;
           }
           .h26-imgpane { opacity:.20; }
           .h26-img { object-position:62% 18%; transform:scale(1.02); }
@@ -422,7 +435,44 @@ export default function HeroSection({ hero, heroCtaHref, roleParts, availability
           .h26-copy { max-width:34rem; margin-bottom:1.55rem; font-size:.94rem; line-height:1.7; }
           .h26-actions { display:grid; grid-template-columns:1fr; width:min(100%, 21rem); margin-bottom:1.35rem; }
           .h26-btn-primary, .h26-btn-secondary { justify-content:center; width:100%; }
-          .h26-social { width:42px; height:42px; }
+          .h26-social { width:44px; height:44px; }
+          .h26-scroll { display:none; }
+        }
+
+        @media (max-width:380px) {
+          .h26-content { padding-top:6.25rem; }
+          .h26-name { font-size:clamp(2.45rem, 12vw, 2.8rem); }
+          .h26-role { font-size:1.05rem; }
+          .h26-copy { font-size:.9rem; }
+        }
+
+        @media (max-width:767.98px) {
+          .h26 {
+            min-height:100vh;
+            min-height:100svh;
+            grid-template-columns:minmax(0, 1fr);
+            grid-template-rows:auto 1fr;
+            grid-template-areas:"portrait" "copy";
+          }
+          .h26-imgpane {
+            position:relative;
+            grid-area:portrait;
+            inset:auto;
+            width:100%;
+            height:clamp(230px, 34svh, 340px);
+            opacity:1;
+          }
+          .h26-imgpane::before {
+            background:linear-gradient(to top, #080808 0%, transparent 42%), linear-gradient(to bottom, #08080855 0%, transparent 28%);
+          }
+          .h26-img { object-position:62% 18%; transform:scale(1.02); }
+          .h26-content {
+            grid-area:copy;
+            min-height:0;
+            justify-content:flex-start;
+            padding:1.5rem clamp(1rem, 6vw, 1.5rem) 2.25rem;
+            background:#080808;
+          }
           .h26-scroll { display:none; }
         }
 

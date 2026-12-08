@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 
 type NavigationLabels = { home: string; about: string; services: string; portfolio: string; testimonials: string; contact: string; cta: string; ctaHref: string };
 type VisibleSections = { about: boolean; services: boolean; portfolio: boolean; testimonials: boolean; contact: boolean };
@@ -17,13 +18,18 @@ const defaultNavigation: NavigationLabels = {
 };
 
 export default function SiteHeader({ navigation = defaultNavigation, sections }: { navigation?: NavigationLabels; sections?: VisibleSections }) {
+  const pathname = usePathname();
+  const sectionHref = (href: string) => pathname === "/" ? href : `/${href}`;
+  const ctaHref = pathname !== "/" && navigation.ctaHref.startsWith("#")
+    ? `/${navigation.ctaHref}`
+    : navigation.ctaHref;
   const allNavItems = [
-    { label: navigation.home, href: "#home" },
-    { label: navigation.about, href: "#about", visible: sections?.about !== false },
-    { label: navigation.services, href: "#services", visible: sections?.services !== false },
-    { label: navigation.portfolio, href: "#portfolio", visible: sections?.portfolio !== false },
-    { label: navigation.testimonials, href: "#testimonials", visible: sections?.testimonials !== false },
-    { label: navigation.contact, href: "#contact", visible: sections?.contact !== false }
+    { label: navigation.home, href: sectionHref("#home") },
+    { label: navigation.about, href: sectionHref("#about"), visible: sections?.about !== false },
+    { label: navigation.services, href: sectionHref("#services"), visible: sections?.services !== false },
+    { label: navigation.portfolio, href: sectionHref("#portfolio"), visible: sections?.portfolio !== false },
+    { label: navigation.testimonials, href: sectionHref("#testimonials"), visible: sections?.testimonials !== false },
+    { label: navigation.contact, href: sectionHref("#contact"), visible: sections?.contact !== false }
   ];
   const navItems = allNavItems.filter((item) => item.visible !== false);
   const [scrolled, setScrolled] = useState(false);
@@ -61,6 +67,22 @@ export default function SiteHeader({ navigation = defaultNavigation, sections }:
     };
   }, [menuOpen]);
 
+  useEffect(() => {
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    const closeOnDesktop = (event: MediaQueryListEvent) => {
+      if (event.matches) setMenuOpen(false);
+    };
+    const desktopQuery = window.matchMedia("(min-width: 901px)");
+    document.addEventListener("keydown", closeOnEscape);
+    desktopQuery.addEventListener("change", closeOnDesktop);
+    return () => {
+      document.removeEventListener("keydown", closeOnEscape);
+      desktopQuery.removeEventListener("change", closeOnDesktop);
+    };
+  }, []);
+
   return (
     <>
       <style>{`
@@ -92,6 +114,9 @@ export default function SiteHeader({ navigation = defaultNavigation, sections }:
         }
 
         .sh-brand {
+          min-height: 44px;
+          display: inline-flex;
+          align-items: center;
           font-size: 1.2rem;
           font-weight: 800;
           color: #fff;
@@ -161,7 +186,7 @@ export default function SiteHeader({ navigation = defaultNavigation, sections }:
           justify-content: center;
           align-items: center;
           gap: 5px;
-          width: 40px; height: 40px;
+          width: 44px; height: 44px;
           background: transparent;
           border: 1px solid #2a2a2a;
           border-radius: 8px;
@@ -194,6 +219,7 @@ export default function SiteHeader({ navigation = defaultNavigation, sections }:
           position: fixed;
           top: 0; right: 0;
           height: 100vh;
+          height: 100dvh;
           width: min(78vw, 340px);
           background: #0a0a0af5;
           backdrop-filter: blur(20px);
@@ -204,6 +230,7 @@ export default function SiteHeader({ navigation = defaultNavigation, sections }:
           justify-content: center;
           gap: 1.5rem;
           padding: 2rem;
+          overflow-y: auto;
           transform: translateX(100%);
           transition: transform 0.4s cubic-bezier(.4,0,.2,1);
         }
@@ -211,6 +238,9 @@ export default function SiteHeader({ navigation = defaultNavigation, sections }:
 
         .sh-mobile-nav { display: flex; flex-direction: column; gap: 1.15rem; }
         .sh-mobile-nav a {
+          display: flex;
+          min-height: 44px;
+          align-items: center;
           color: #ddd;
           font-size: 1.1rem;
           font-weight: 600;
@@ -223,6 +253,10 @@ export default function SiteHeader({ navigation = defaultNavigation, sections }:
         .sh-mobile-nav a.active { color: #f5a623; }
 
         .sh-mobile-cta {
+          min-height: 44px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
           margin-top: 0.6rem;
           text-align: center;
           padding: 0.8rem 1.4rem;
@@ -244,6 +278,15 @@ export default function SiteHeader({ navigation = defaultNavigation, sections }:
           .sh-cta { display: none; }
           .sh-toggle { display: flex; }
         }
+        @media (min-width: 901px) and (max-width: 1100px) {
+          .sh-inner { width: calc(100% - 48px); gap: 1.25rem; }
+          .sh-nav { gap: 1.2rem; }
+          .sh-nav a { font-size: .8rem; }
+          .sh-cta { padding-inline: 1rem; }
+        }
+        @media (max-width: 900px) and (max-height: 600px) {
+          .sh-mobile { justify-content: flex-start; padding-top: max(5rem, 10vh); }
+        }
         @media (min-width: 901px) {
           .sh-mobile, .sh-backdrop { display: none; }
         }
@@ -257,7 +300,7 @@ export default function SiteHeader({ navigation = defaultNavigation, sections }:
 
       <header className={`sh ${scrolled ? "sh-scrolled" : ""}`} data-header>
         <div className="sh-inner">
-          <a className="sh-brand" href="#home" aria-label="Deepak Sharma home">
+          <a className="sh-brand" href={sectionHref("#home")} aria-label="Deepak Sharma home">
             <span>Deepak</span> Sharma
           </a>
 
@@ -273,7 +316,7 @@ export default function SiteHeader({ navigation = defaultNavigation, sections }:
             ))}
           </nav>
 
-          <a className="sh-cta" href={navigation.ctaHref}>
+          <a className="sh-cta" href={ctaHref}>
             <span>{navigation.cta}</span>
           </a>
 
@@ -282,6 +325,7 @@ export default function SiteHeader({ navigation = defaultNavigation, sections }:
             type="button"
             aria-label={menuOpen ? "Close navigation" : "Open navigation"}
             aria-expanded={menuOpen}
+            aria-controls="mobile-navigation"
             onClick={() => setMenuOpen((o) => !o)}
           >
             <span></span>
@@ -291,14 +335,15 @@ export default function SiteHeader({ navigation = defaultNavigation, sections }:
         </div>
       </header>
 
-      <div className={`sh-backdrop ${menuOpen ? "open" : ""}`} onClick={() => setMenuOpen(false)} />
+      <div className={`sh-backdrop ${menuOpen ? "open" : ""}`} aria-hidden="true" onClick={() => setMenuOpen(false)} />
 
-      <div className={`sh-mobile ${menuOpen ? "open" : ""}`}>
+      <div id="mobile-navigation" className={`sh-mobile ${menuOpen ? "open" : ""}`} aria-hidden={!menuOpen}>
         <nav className="sh-mobile-nav" aria-label="Mobile">
           {navItems.map((item, i) => (
             <a
               key={item.href}
               href={item.href}
+              tabIndex={menuOpen ? 0 : -1}
               style={{ transitionDelay: `${i * 0.05 + 0.1}s` }}
               className={active === item.href.slice(1) ? "active" : ""}
               onClick={() => setMenuOpen(false)}
@@ -307,7 +352,7 @@ export default function SiteHeader({ navigation = defaultNavigation, sections }:
             </a>
           ))}
         </nav>
-        <a className="sh-mobile-cta" href={navigation.ctaHref} onClick={() => setMenuOpen(false)}>
+        <a className="sh-mobile-cta" href={ctaHref} tabIndex={menuOpen ? 0 : -1} onClick={() => setMenuOpen(false)}>
           {navigation.cta}
         </a>
       </div>
