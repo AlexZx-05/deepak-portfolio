@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import DeveloperActivityTicker from "./DeveloperActivityTicker";
 
 interface HeroProps {
   heroCtaHref: string;
@@ -116,6 +117,7 @@ export default function HeroSection({ hero, heroCtaHref, roleParts, availability
         .h26 {
           position: relative;
           min-height: 100vh;
+          height: 100svh;
           display: grid;
           grid-template-columns: 1fr 1.05fr;
           overflow: hidden;
@@ -213,7 +215,7 @@ export default function HeroSection({ hero, heroCtaHref, roleParts, availability
           display: flex;
           flex-direction: column;
           justify-content: center;
-          padding: 8.5rem clamp(48px, 4vw, 80px) 5.5rem max(48px, calc((100vw - 1616px) / 2));
+          padding: 8.5rem clamp(48px, 4vw, 80px) 8rem max(48px, calc((100vw - 1616px) / 2));
           background: #080808;
         }
 
@@ -420,60 +422,130 @@ export default function HeroSection({ hero, heroCtaHref, roleParts, availability
           .h26-name { font-size: clamp(2.7rem, 11vw, 3.8rem); }
         }
 
-        @media (max-width:640px) {
-          .h26 { min-height:760px; min-height:100svh; }
-          .h26-content {
-            justify-content:center;
-            padding:7.25rem clamp(1rem, 6vw, 1.5rem) 2.25rem;
-          }
-          .h26-imgpane { opacity:.20; }
-          .h26-img { object-position:62% 18%; transform:scale(1.02); }
-          .h26-eyebrow { margin-bottom:1rem; font-size:.64rem; letter-spacing:.18em; }
-          .h26-name { margin-bottom:.65rem; line-height:.98; }
-          .h26-underline { margin-bottom:1.15rem; }
-          .h26-role { margin-bottom:1.1rem; font-size:1.15rem; }
-          .h26-copy { max-width:34rem; margin-bottom:1.55rem; font-size:.94rem; line-height:1.7; }
-          .h26-actions { display:grid; grid-template-columns:1fr; width:min(100%, 21rem); margin-bottom:1.35rem; }
-          .h26-btn-primary, .h26-btn-secondary { justify-content:center; width:100%; }
-          .h26-social { width:44px; height:44px; }
-          .h26-scroll { display:none; }
-        }
-
-        @media (max-width:380px) {
-          .h26-content { padding-top:6.25rem; }
-          .h26-name { font-size:clamp(2.45rem, 12vw, 2.8rem); }
-          .h26-role { font-size:1.05rem; }
-          .h26-copy { font-size:.9rem; }
+        .h26-chat {
+          display:none;
         }
 
         @media (max-width:767.98px) {
           .h26 {
-            min-height:100vh;
             min-height:100svh;
-            grid-template-columns:minmax(0, 1fr);
-            grid-template-rows:auto 1fr;
-            grid-template-areas:"portrait" "copy";
-          }
-          .h26-imgpane {
-            position:relative;
-            grid-area:portrait;
-            inset:auto;
-            width:100%;
-            height:clamp(230px, 34svh, 340px);
-            opacity:1;
-          }
-          .h26-imgpane::before {
-            background:linear-gradient(to top, #080808 0%, transparent 42%), linear-gradient(to bottom, #08080855 0%, transparent 28%);
-          }
-          .h26-img { object-position:62% 18%; transform:scale(1.02); }
-          .h26-content {
-            grid-area:copy;
-            min-height:0;
-            justify-content:flex-start;
-            padding:1.5rem clamp(1rem, 6vw, 1.5rem) 2.25rem;
+            display:block;
+            overflow:hidden;
             background:#080808;
           }
-          .h26-scroll { display:none; }
+          .h26-imgpane {
+            position:absolute;
+            inset:0;
+            width:100%;
+            height:100%;
+            opacity:1;
+          }
+          .h26-img {
+            object-position:center 18%;
+            transform:scale(1.02);
+          }
+          .h26-imgpane::before {
+            background:
+              linear-gradient(to bottom, rgba(8,8,8,.72) 0%, rgba(8,8,8,.08) 28%, rgba(8,8,8,.25) 48%, #080808 82%, #080808 100%),
+              linear-gradient(to right, rgba(8,8,8,.18), transparent 55%, rgba(8,8,8,.12));
+          }
+          .h26-imgpane::after { display:none; }
+          .h26-ring, .h26-badges, .h26-scroll { display:none; }
+          .h26-content {
+            position:relative;
+            z-index:10;
+            min-height:100svh;
+            justify-content:flex-end;
+            padding:
+              calc(env(safe-area-inset-top) + 6.5rem)
+              clamp(1.25rem, 6vw, 1.5rem)
+              calc(env(safe-area-inset-bottom) + 1.25rem);
+            background:transparent;
+          }
+          .h26-content { padding-bottom:calc(env(safe-area-inset-bottom) + 5.25rem); }
+          .h26-eyebrow {
+            margin-bottom:.75rem;
+            color:#ffb21a;
+            font-size:clamp(.68rem, 2.7vw, .76rem);
+            line-height:1.3;
+            letter-spacing:.18em;
+          }
+          .h26-name {
+            max-width:10ch;
+            margin-bottom:.65rem;
+            font-size:clamp(2.85rem, 12.5vw, 4rem);
+            line-height:.94;
+            letter-spacing:-.035em;
+          }
+          .h26-name span { color:#ffb21a; }
+          .h26-underline,
+          .h26-avail,
+          .h26-socials { display:none; }
+          .h26-role {
+            min-height:0;
+            margin-bottom:.85rem;
+            font-size:clamp(.98rem, 4vw, 1.12rem);
+            line-height:1.35;
+          }
+          .h26-copy {
+            max-width:32rem;
+            margin-bottom:1.25rem;
+            color:#c1c1bd;
+            font-size:clamp(.92rem, 3.8vw, 1rem);
+            line-height:1.65;
+          }
+          .h26-actions {
+            width:100%;
+            display:grid;
+            grid-template-columns:repeat(2, minmax(0, 1fr));
+            gap:.65rem;
+            margin-bottom:0;
+          }
+          .h26-btn-primary {
+            grid-column:1 / -1;
+            width:100%;
+            min-height:56px;
+            justify-content:center;
+            border-radius:6px;
+            background:#ffb21a;
+            font-size:.92rem;
+          }
+          .h26-btn-secondary,
+          .h26-chat {
+            width:100%;
+            min-height:52px;
+            justify-content:center;
+            border-radius:6px;
+            background:rgba(8,8,8,.72);
+            backdrop-filter:blur(10px);
+          }
+          .h26-chat {
+            display:inline-flex;
+            align-items:center;
+            border:1px solid #2a2a2a;
+            color:#ddd;
+            font-family:inherit;
+            font-size:.88rem;
+            font-weight:700;
+            cursor:pointer;
+          }
+        }
+
+        @media (max-width:380px) {
+          .h26-content {
+            padding-inline:1.25rem;
+          }
+          .h26-name { font-size:clamp(2.65rem, 13vw, 3.25rem); }
+          .h26-copy { line-height:1.58; }
+        }
+
+        @media (max-height:700px) and (max-width:767.98px) {
+          .h26-content { padding-bottom:5rem; }
+          .h26-name { margin-bottom:.45rem; }
+          .h26-role { margin-bottom:.55rem; }
+          .h26-copy { margin-bottom:.85rem; line-height:1.48; }
+          .h26-btn-primary { min-height:52px; }
+          .h26-btn-secondary, .h26-chat { min-height:48px; }
         }
 
         @media (prefers-reduced-motion:reduce) {
@@ -532,6 +604,14 @@ export default function HeroSection({ hero, heroCtaHref, roleParts, availability
                 <path d="M12 3v12m0 0 5-5m-5 5-5-5M5 21h14" />
               </svg>
             </a>
+            <button
+              className="h26-chat"
+              type="button"
+              onClick={() => window.dispatchEvent(new CustomEvent("portfolio:open-chat"))}
+              aria-label="Open chat"
+            >
+              Chat
+            </button>
           </div>
 
           <div className={`h26-socials ${mounted ? "go" : ""}`} aria-label="Social links">
@@ -560,6 +640,8 @@ export default function HeroSection({ hero, heroCtaHref, roleParts, availability
           />
           <div className="h26-ring" aria-hidden="true" />
         </div>
+
+        <DeveloperActivityTicker />
 
         <div className="h26-scroll" aria-hidden="true">
           <span className="h26-scroll-line" />

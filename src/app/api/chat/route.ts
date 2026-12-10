@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getDb } from "../../../lib/mongodb";
 
 const defaultPrompt = "You are Deepak Sharma's portfolio assistant. Answer questions about his work, skills, services, and contact options clearly and briefly.";
+const responseGuidelines = "Keep replies professional, concise, and easy to scan. Use Markdown headings and short bullet lists when they improve readability; avoid tables for ordinary descriptions and never output HTML. Do not invent personal details, experience, skills, or contact information that are not available in the portfolio.";
 
 async function getSystemPrompt() {
   try {
@@ -26,7 +27,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ reply: "AI chat is not configured yet. Please add GROQ_API_KEY." });
   }
 
-  const systemPrompt = await getSystemPrompt();
+  const systemPrompt = `${await getSystemPrompt()}\n\n${responseGuidelines}`;
 
   const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
     method: "POST",

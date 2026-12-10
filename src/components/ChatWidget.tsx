@@ -1,6 +1,8 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 
 type ChatMessage = {
   role: "user" | "assistant";
@@ -13,6 +15,12 @@ export default function ChatWidget() {
     { role: "assistant", text: "Hi, I can answer questions about Deepak's work and services." }
   ]);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const openChat = () => setOpen(true);
+    window.addEventListener("portfolio:open-chat", openChat);
+    return () => window.removeEventListener("portfolio:open-chat", openChat);
+  }, []);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -47,9 +55,17 @@ export default function ChatWidget() {
           </div>
           <div className="chat-messages">
             {messages.map((message, index) => (
-              <p className={message.role} key={`${message.role}-${index}`}>{message.text}</p>
+              <div className={`chat-message ${message.role}`} key={`${message.role}-${index}`}>
+                {message.role === "assistant" ? (
+                  <div className="chat-markdown">
+                    <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                      {message.text.replace(/<br\s*\/?>/gi, " · ")}
+                    </ReactMarkdown>
+                  </div>
+                ) : message.text}
+              </div>
             ))}
-            {loading ? <p className="assistant">Thinking...</p> : null}
+            {loading ? <div className="chat-message assistant">Thinking...</div> : null}
           </div>
           <form className="chat-form" onSubmit={onSubmit}>
             <input name="message" placeholder="Ask about projects..." autoComplete="off" />

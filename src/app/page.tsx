@@ -33,12 +33,6 @@ export default async function Home() {
           socials={socials}
         />
 
-        {siteContent.sections.highlights ? <section className="proof-strip" aria-label="Professional highlights">
-          <div className="container proof-grid">
-            {siteContent.highlights.map((highlight, index) => <p key={`${highlight}-${index}`}><span>{String(index + 1).padStart(2, "0")}</span>{highlight}</p>)}
-          </div>
-        </section> : null}
-
         {siteContent.sections.services ? <ServicesSection services={siteContent.services} /> : null}
 
         {siteContent.sections.portfolio ? <section className="section section-tight" id="portfolio">
