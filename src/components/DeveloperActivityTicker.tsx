@@ -50,7 +50,7 @@ export default function DeveloperActivityTicker() {
 
   useEffect(() => {
     let active = true;
-    fetch("/api/github")
+    fetch("/api/github?live=1", { cache: "no-store" })
       .then((response) => {
         if (!response.ok) throw new Error("GitHub activity unavailable");
         return response.json();
@@ -178,12 +178,28 @@ export default function DeveloperActivityTicker() {
         @keyframes datPulse { 0%,100% { box-shadow:0 0 0 4px rgba(72,208,135,.10); } 50% { box-shadow:0 0 0 7px rgba(72,208,135,.03); } }
         @keyframes datFloat { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-2px); } }
         @media (max-width:767.98px) {
-          .developer-activity-ticker { left:.75rem; right:.75rem; bottom:24px; height:52px; border-radius:7px; }
+          .developer-activity-ticker {
+            order:3;
+            position:relative;
+            left:auto;
+            right:auto;
+            bottom:auto;
+            width:auto;
+            margin:.25rem .75rem calc(env(safe-area-inset-bottom) + .75rem);
+            height:52px;
+            border-radius:7px;
+          }
           .dat-live { flex-basis:108px; width:108px; font-size:.66rem; }
+          .dat-track-window { max-width:calc(100% - 108px); }
+          .dat-building { flex:0 0 auto; min-width:max-content; }
           .dat-track { gap:0; animation-duration:32s; }
+          .dat-track-group > :not(.dat-building):not(.dat-divider):not(.dat-github):not(.dat-loading):not(.dat-tech) { display:none; }
           .dat-track-group { gap:.8rem; padding-right:.8rem; }
           .dat-building { font-size:.68rem; }
-          .dat-github { font-size:.68rem; }
+          .dat-github { display:none; }
+          .dat-loading { display:none; }
+          .dat-tech { display:none; }
+          .dat-divider { display:none; }
           .dat-tech { height:26px; font-size:.66rem; }
           .dat-tech b { width:19px; height:19px; }
           .dat-divider { height:20px; }

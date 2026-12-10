@@ -428,68 +428,79 @@ export default function HeroSection({ hero, heroCtaHref, roleParts, availability
 
         @media (max-width:767.98px) {
           .h26 {
-            min-height:100svh;
-            display:block;
+            height:auto;
+            min-height:0;
+            display:flex;
+            flex-direction:column;
             overflow:hidden;
             background:#080808;
           }
           .h26-imgpane {
-            position:absolute;
-            inset:0;
+            position:relative;
+            order:1;
             width:100%;
-            height:100%;
+            height:clamp(330px, 43svh, 390px);
+            flex:0 0 clamp(330px, 43svh, 390px);
             opacity:1;
           }
           .h26-img {
-            object-position:center 18%;
-            transform:scale(1.02);
+            object-position:center 30%;
+            transform:none;
           }
           .h26-imgpane::before {
             background:
-              linear-gradient(to bottom, rgba(8,8,8,.72) 0%, rgba(8,8,8,.08) 28%, rgba(8,8,8,.25) 48%, #080808 82%, #080808 100%),
-              linear-gradient(to right, rgba(8,8,8,.18), transparent 55%, rgba(8,8,8,.12));
+              linear-gradient(to bottom, rgba(8,8,8,.12) 0%, transparent 46%, rgba(8,8,8,.58) 78%, #080808 100%),
+              linear-gradient(to right, rgba(8,8,8,.12), transparent 55%, rgba(8,8,8,.08));
           }
           .h26-imgpane::after { display:none; }
           .h26-ring, .h26-badges, .h26-scroll { display:none; }
           .h26-content {
+            order:2;
             position:relative;
             z-index:10;
-            min-height:100svh;
-            justify-content:flex-end;
+            min-height:0;
+            margin-top:-58px;
+            justify-content:flex-start;
             padding:
-              calc(env(safe-area-inset-top) + 6.5rem)
+              0
               clamp(1.25rem, 6vw, 1.5rem)
-              calc(env(safe-area-inset-bottom) + 1.25rem);
-            background:transparent;
+              1rem;
+            background:linear-gradient(to bottom, transparent 0, #080808 58px, #080808 100%);
           }
-          .h26-content { padding-bottom:calc(env(safe-area-inset-bottom) + 5.25rem); }
           .h26-eyebrow {
-            margin-bottom:.75rem;
+            margin-bottom:.65rem;
             color:#ffb21a;
             font-size:clamp(.68rem, 2.7vw, .76rem);
             line-height:1.3;
             letter-spacing:.18em;
           }
           .h26-name {
-            max-width:10ch;
-            margin-bottom:.65rem;
-            font-size:clamp(2.85rem, 12.5vw, 4rem);
+            max-width:none;
+            margin-bottom:.55rem;
+            font-size:clamp(2.15rem, 9.5vw, 2.5rem);
             line-height:.94;
             letter-spacing:-.035em;
           }
           .h26-name span { color:#ffb21a; }
+          .h26-underline {
+            display:block;
+            width:64px;
+            height:3px;
+            margin:0 0 1.05rem;
+            background:#ffb21a;
+          }
           .h26-underline,
           .h26-avail,
           .h26-socials { display:none; }
           .h26-role {
             min-height:0;
-            margin-bottom:.85rem;
+            margin-bottom:.7rem;
             font-size:clamp(.98rem, 4vw, 1.12rem);
             line-height:1.35;
           }
           .h26-copy {
             max-width:32rem;
-            margin-bottom:1.25rem;
+            margin-bottom:1.35rem;
             color:#c1c1bd;
             font-size:clamp(.92rem, 3.8vw, 1rem);
             line-height:1.65;
@@ -503,13 +514,20 @@ export default function HeroSection({ hero, heroCtaHref, roleParts, availability
           }
           .h26-btn-primary {
             grid-column:1 / -1;
+            display:flex;
+            align-items:center;
+            gap:.7rem;
             width:100%;
             min-height:56px;
             justify-content:center;
             border-radius:6px;
             background:#ffb21a;
+            min-width:0;
             font-size:.92rem;
           }
+          .h26-btn-primary span { flex:1; text-align:center; }
+          .h26-grid-icon,
+          .h26-arrow-icon { position:relative; z-index:1; width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.8; }
           .h26-btn-secondary,
           .h26-chat {
             width:100%;
@@ -540,7 +558,7 @@ export default function HeroSection({ hero, heroCtaHref, roleParts, availability
         }
 
         @media (max-height:700px) and (max-width:767.98px) {
-          .h26-content { padding-bottom:5rem; }
+          .h26-imgpane { height:250px; flex-basis:250px; }
           .h26-name { margin-bottom:.45rem; }
           .h26-role { margin-bottom:.55rem; }
           .h26-copy { margin-bottom:.85rem; line-height:1.48; }
@@ -596,7 +614,9 @@ export default function HeroSection({ hero, heroCtaHref, roleParts, availability
 
           <div className={`h26-actions ${mounted ? "go" : ""}`}>
             <a className="h26-btn-primary" href={heroCtaHref}>
+              <svg className="h26-grid-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
               <span>{hero.primaryCta}</span>
+              <svg className="h26-arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
             </a>
             <a className="h26-btn-secondary" href="/api/resume" aria-label="Download CV">
               Download CV

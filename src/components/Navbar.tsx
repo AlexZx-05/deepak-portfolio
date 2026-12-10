@@ -273,6 +273,7 @@ export default function SiteHeader({ navigation = defaultNavigation, sections }:
         .sh-mobile.open .sh-mobile-cta { opacity: 1; transform: translateX(0); }
 
         @media (max-width: 900px) {
+          .sh { position:absolute; background:transparent; border:0; backdrop-filter:none; }
           .sh-inner { width: calc(100% - 32px); }
           .sh-nav { display: none; }
           .sh-cta { display: none; }

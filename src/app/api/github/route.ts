@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { getDb } from "../../../lib/mongodb";
 
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
 async function getUsername() {
   try {
     const db = await getDb();
@@ -63,37 +66,33 @@ export async function GET() {
   }
 
   let activity: { message: string; repo: string; repoUrl: string; date: string; activity: string } | null = null;
-  const eventResponse = await fetch(`https://api.github.com/users/${encodeURIComponent(username)}/events/public?per_page=20`, {
+  const repoResponse = await fetch(`https://api.github.com/users/${encodeURIComponent(username)}/repos?sort=pushed&per_page=3`, {
     headers,
-    next: { revalidate: 900 }
+    cache: "no-store"
   });
 
-  if (eventResponse.ok) {
-    const events = await eventResponse.json();
-    const pushEvent = Array.isArray(events)
-      ? events.find((event: any) => event.type === "PushEvent" && event.payload?.commits?.length)
-      : null;
+  if (repoResponse.ok) {
+    const recentRepos = await repoResponse.json();
 
-    if (pushEvent) {
-      const latestCommit = pushEvent.payload.commits.at(-1);
-      activity = {
-        message: latestCommit?.message?.split("\n")[0] || "Pushed updates",
-        repo: pushEvent.repo.name,
-        repoUrl: `https://github.com/${pushEvent.repo.name}`,
-        date: pushEvent.created_at,
-        activity: "Latest commit"
-      };
-    } else {
-      const latestEvent = Array.isArray(events) ? events[0] : null;
-      if (latestEvent) {
-        const activityName = latestEvent.type?.replace("Event", "") || "Repository activity";
-        activity = {
-          message: latestEvent.payload?.action || "Repository activity",
-          repo: latestEvent.repo.name,
-          repoUrl: `https://github.com/${latestEvent.repo.name}`,
-          date: latestEvent.created_at,
-          activity: `Latest ${activityName}`
-        };
+    if (Array.isArray(recentRepos) && recentRepos.length) {
+      const pushedRepo = recentRepos.find((repo: any) => repo.pushed_at) || recentRepos[0];
+      const commitResponse = await fetch(
+        `https://api.github.com/repos/${encodeURIComponent(username)}/${encodeURIComponent(pushedRepo.name)}/commits?per_page=1`,
+        { headers, cache: "no-store" }
+      );
+
+      if (commitResponse.ok) {
+        const commits = await commitResponse.json();
+        const latestCommit = Array.isArray(commits) ? commits[0] : null;
+        if (latestCommit) {
+          activity = {
+            message: latestCommit.commit?.message?.split("\n")[0] || "Pushed updates",
+            repo: `${username}/${pushedRepo.name}`,
+            repoUrl: pushedRepo.html_url,
+            date: latestCommit.commit?.committer?.date || pushedRepo.pushed_at,
+            activity: "Latest Push"
+          };
+        }
       }
     }
   }
@@ -106,6 +105,6 @@ export async function GET() {
     activity,
     currentProject
   });
-  response.headers.set("Cache-Control", "public, s-maxage=900, stale-while-revalidate=3600");
+  response.headers.set("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
   return response;
 }
