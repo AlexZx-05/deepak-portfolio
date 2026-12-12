@@ -46,9 +46,16 @@ export async function POST(request: NextRequest) {
   });
 
   if (!response.ok) {
-    const err = await response.text();
-    console.error("Groq error:", err);
-    return NextResponse.json({ error: "AI request failed" }, { status: 502 });
+    console.error(`Groq chat request failed with status ${response.status}.`);
+    const error = response.status === 401 || response.status === 403
+      ? "The AI provider rejected its credentials. Check GROQ_API_KEY in .env.local."
+      : response.status === 429
+        ? "The AI service is rate-limited or its quota has been reached. Try again later."
+        : response.status === 400 || response.status === 404
+          ? "The AI provider rejected the configured model or request. Check the Groq model configuration."
+          : "The AI service is temporarily unavailable. Please try again shortly.";
+
+    return NextResponse.json({ error }, { status: 502 });
   }
 
   const data = await response.json();
