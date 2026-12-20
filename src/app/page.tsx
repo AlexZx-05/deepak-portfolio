@@ -9,6 +9,7 @@ import HeroSection from "../components/HeroSection";
 import Navbar from "../components/Navbar";
 import TestimonialSection from "../components/TestimonialSection";
 import WorkProcessSection from "../components/WorkProcessSection";
+import ContactReveal from "../components/ContactReveal";
 import { getPortfolioContent } from "../lib/content";
 
 export const dynamic = "force-dynamic";
@@ -22,7 +23,7 @@ export default async function Home() {
     <>
       <AnalyticsTracker />
       <PortfolioNav />
-      <Navbar navigation={siteContent.navigation} sections={siteContent.sections} />
+      <Navbar navigation={siteContent.navigation} sections={siteContent.sections} socials={socials} />
       <main>
 
         <HeroSection
@@ -37,14 +38,50 @@ export default async function Home() {
 
         {siteContent.sections.portfolio ? <section className="section section-tight" id="portfolio">
           <div className="container">
-            <div className="section-heading"><div><p className="eyebrow">{siteContent.portfolio.eyebrow}</p><h2>{siteContent.portfolio.title}</h2><p className="section-intro">{siteContent.portfolio.intro}</p></div><a className="text-link" href="/projects">{siteContent.portfolio.allProjectsLabel} <span aria-hidden="true">↗</span></a></div>
+            <div className="section-heading project-section-heading">
+              <div>
+                <p className="eyebrow">MY WORK</p>
+                <h2>Projects</h2>
+                <p className="section-intro">A selection of real projects I've built, from web apps to AI-powered solutions, focused on solving practical problems.</p>
+              </div>
+              <a className="text-link" href="/projects">View All Projects <span aria-hidden="true">→</span></a>
+            </div>
             <ProjectGrid projects={featuredProjects} />
           </div>
         </section> : null}
         {siteContent.sections.github ? <GitHubActivity content={siteContent.github} /> : null}
         {siteContent.sections.about ? <WorkProcessSection skills={skills} about={siteContent.about} /> : null}
         {siteContent.sections.testimonials ? <TestimonialSection testimonials={testimonials} content={siteContent.testimonials} /> : null}
-        {siteContent.sections.contact ? <section className="section contact-section" id="contact"><div className="container contact-grid"><div><p className="eyebrow">{siteContent.contact.eyebrow}</p><h2>{siteContent.contact.title}</h2><p>{siteContent.contact.description}</p><div className="contact-socials" aria-label="Contact links"><SocialButton href={socials.github} label="GitHub" icon="github" /><SocialButton href={socials.linkedin} label="LinkedIn" icon="linkedin" /><SocialButton href={socials.whatsapp} label="WhatsApp" icon="whatsapp" /><SocialButton href={socials.instagram} label="Instagram" icon="instagram" /><SocialButton href={socials.email} label="Email me" icon="email" /></div></div><ContactForm /></div></section> : null}
+        {siteContent.sections.contact ? (
+          <ContactReveal>
+            <div className="container contact-grid">
+              <div className="contact-copy">
+                <p className="eyebrow">LET'S WORK TOGETHER</p>
+                <h2>
+                  <span className="contact-heading-line">Have a problem</span>
+                  <span className="contact-heading-line">worth <em>solving?</em></span>
+                </h2>
+                <p>Tell me what is getting in your users' way. I'll help you turn it into a focused, high-quality digital product.</p>
+                <div className="contact-services" aria-label="Services">
+                  <div><span><CodeIcon /></span><strong>Build<br />Solutions</strong></div>
+                  <div><span><RocketIcon /></span><strong>Improve<br />Products</strong></div>
+                  <div><span><ScaleIcon /></span><strong>Scale<br />Ideas</strong></div>
+                </div>
+                <div className="contact-connect">
+                  <strong>Connect with me</strong>
+                  <div className="contact-socials" aria-label="Contact links">
+                    <SocialButton href={socials.github} label="GitHub" icon="github" />
+                    <SocialButton href={socials.linkedin} label="LinkedIn" icon="linkedin" />
+                    <SocialButton href={socials.whatsapp} label="WhatsApp" icon="whatsapp" />
+                    <SocialButton href={socials.instagram} label="Instagram" icon="instagram" />
+                    <SocialButton href={socials.email} label="Email me" icon="email" />
+                  </div>
+                </div>
+              </div>
+              <ContactForm />
+            </div>
+          </ContactReveal>
+        ) : null}
       </main>
       <footer className="site-footer">
         <div className="container">
@@ -74,6 +111,18 @@ export default async function Home() {
 function SocialButton({ href, label, icon }: { href: string; label: string; icon: "github" | "linkedin" | "whatsapp" | "instagram" | "email" }) {
   const external = !href.startsWith("mailto:");
   return <a href={href} target={external ? "_blank" : undefined} rel={external ? "noreferrer" : undefined}><SocialIcon icon={icon} /><span>{label}</span><b aria-hidden="true">↗</b></a>;
+}
+
+function CodeIcon() {
+  return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8.5 7-5 5 5 5M15.5 7l5 5-5 5M14 4l-4 16" /></svg>;
+}
+
+function RocketIcon() {
+  return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4c3-2 6-1 6-1s1 3-1 6l-6 6-5-5 6-6Z" /><circle cx="15" cy="8" r="1.5" /><path d="M8 10H5l-3 3 5 1M13 15v4l-3 3-1-5" /></svg>;
+}
+
+function ScaleIcon() {
+  return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z" /><path d="m3 12 9 5 9-5M3 16l9 5 9-5" /></svg>;
 }
 
 function SocialIcon({ icon }: { icon: "github" | "linkedin" | "whatsapp" | "instagram" | "email" }) {

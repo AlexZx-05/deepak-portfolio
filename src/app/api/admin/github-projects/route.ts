@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { requireAdmin } from "../../../../lib/adminApi";
+import { guardAdminRequest } from "../../../../lib/adminApi";
 import { getDb } from "../../../../lib/mongodb";
 
 type GithubRepository = {
@@ -71,10 +71,9 @@ function githubError(response: Response, action: string, username?: string) {
   return NextResponse.json({ error: `Could not ${action} from GitHub (HTTP ${response.status}).` }, { status: 502 });
 }
 
-export async function GET() {
-  if (!(await requireAdmin())) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+export async function GET(request: NextRequest) {
+  const adminResponse = await guardAdminRequest(request);
+  if (adminResponse) return adminResponse;
 
   const username = await getGithubUsername();
   if (!username) {
@@ -134,9 +133,8 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
-  if (!(await requireAdmin())) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const adminResponse = await guardAdminRequest(request);
+  if (adminResponse) return adminResponse;
 
   const body: unknown = await request.json();
   if (!body || typeof body !== "object" || Array.isArray(body)) {

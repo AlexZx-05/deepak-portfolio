@@ -1,14 +1,13 @@
 import crypto from "crypto";
 import { NextResponse, type NextRequest } from "next/server";
-import { requireAdmin } from "../../../../lib/adminApi";
+import { guardAdminRequest } from "../../../../lib/adminApi";
 
 const maxImageSize = 5 * 1024 * 1024;
 const allowedImageTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 export async function POST(request: NextRequest) {
-  if (!(await requireAdmin())) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const adminResponse = await guardAdminRequest(request);
+  if (adminResponse) return adminResponse;
 
   const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
   const apiKey = process.env.CLOUDINARY_API_KEY;

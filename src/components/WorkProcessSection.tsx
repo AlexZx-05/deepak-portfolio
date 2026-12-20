@@ -1,7 +1,7 @@
 import type { SiteContent, SkillContent } from "../lib/content";
 
 export default function WorkProcessSection({ skills, about }: { skills: SkillContent[]; about: SiteContent["about"] }) {
-  const highlightedPhrase = "make software feel effortless.";
+  const highlightedPhrase = "that make software feel effortless.";
   const phraseStart = about.title.toLowerCase().lastIndexOf(highlightedPhrase);
   const title = phraseStart >= 0
     ? <>
@@ -19,20 +19,23 @@ export default function WorkProcessSection({ skills, about }: { skills: SkillCon
           <p>{about.copy}</p>
         </header>
 
-        <div className="work-process-grid">
+        <ol className="work-process-grid" aria-label="Three-step development process">
           {about.steps.map((step, index) => (
-            <article className="work-process-step" key={`${step.title}-${index}`}>
+            <li className="work-process-step" key={`${step.title}-${index}`} tabIndex={0}>
               <div className={`process-illustration process-illustration-${["discover", "design", "build"][index] || "build"}`}>
                 <img src={step.image} alt={step.imageAlt} loading="lazy" decoding="async" />
               </div>
+              <div className="work-process-step-meta">
+                <span className="work-process-step-number">{String(index + 1).padStart(2, "0")}</span>
+                <span className="work-process-step-label">{["DISCOVER", "DESIGN", "BUILD"][index] || "BUILD"}</span>
+              </div>
               <div className="work-process-step-heading">
-                <span>{String(index + 1).padStart(2, "0")}</span>
                 <h3>{step.title}</h3>
               </div>
               <p>{step.description}</p>
-            </article>
+            </li>
           ))}
-        </div>
+        </ol>
 
         <div className="work-process-cta">
           <a className="btn btn-primary" href={about.ctaHref}>{about.ctaLabel} <span aria-hidden="true">↗</span></a>

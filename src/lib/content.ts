@@ -38,6 +38,7 @@ export type ProjectContent = {
 export type SocialContent = {
   github: string;
   linkedin: string;
+  x: string;
   whatsapp: string;
   instagram: string;
   email: string;
@@ -164,9 +165,9 @@ export const defaultSiteContent: SiteContent = {
     ctaLabel: "Let's talk about your project",
     ctaHref: "#contact",
     items: [
-      { title: "Web Dev", description: "I design and build fast, responsive websites and web apps around your business—from a polished landing page to a full-featured online platform.", offerings: ["Business websites", "E-commerce", "Web applications"], image: "/assets/images/services/web-development.png", imageAlt: "Web developer designing a responsive website on a laptop and desktop." },
-      { title: "Mobile App Dev", description: "I create intuitive mobile apps for iOS and Android, with a thoughtful user experience, reliable performance, and room to grow.", offerings: ["iOS & Android", "App design", "Cross-platform apps"], image: "/assets/images/services/mobile-development.png", imageAlt: "Mobile app developer building and testing an application on a smartphone." },
-      { title: "AI-Powered Apps", description: "I bring practical AI to web and mobile products—from helpful assistants and document search to intelligent features tailored to your users.", offerings: ["Web & mobile AI", "AI assistants", "Custom integrations"], image: "/assets/images/services/ai-applications.png", imageAlt: "AI application developer connecting intelligent tools and product workflows." },
+      { title: "Web Development", description: "I design and build fast, responsive websites and web applications that help businesses establish their digital presence and grow online.", offerings: ["Business Websites", "E-commerce Platforms", "Custom Web Applications", "Landing Pages"], image: "/assets/images/services/web-development.png", imageAlt: "A business website interface displayed on a laptop." },
+      { title: "Mobile App Development", description: "I create intuitive mobile applications with thoughtful user experiences, reliable performance, and room to grow.", offerings: ["Android & iOS Applications", "Cross-platform Development", "UI/UX Implementation", "API Integration"], image: "/assets/images/services/mobile-development.png", imageAlt: "A mobile application interface displayed on two smartphones." },
+      { title: "AI-Powered Solutions", description: "I bring practical AI capabilities into web and mobile products through intelligent automation, assistants, and document search.", offerings: ["AI Assistants", "RAG Applications", "Workflow Automation", "Custom AI Integrations"], image: "/assets/images/services/ai-applications.png", imageAlt: "An AI assistant dashboard with analytics and workflow tools." },
       { title: "Workflow Automation", description: "I connect your tools and automate repetitive work, helping enquiries, information, and day-to-day processes move with less manual effort.", offerings: ["Business workflows", "Tool integrations", "Task automation"], image: "/assets/images/services/workflow-automation.png", imageAlt: "Automated business workflow connecting email, approvals, and connected tools." },
       { title: "Digital Marketing & Ads", description: "I help you reach the right audience with focused digital campaigns, paid advertising, and landing pages designed to turn attention into enquiries.", offerings: ["Campaign planning", "Paid ads", "Conversion tracking"], image: "/assets/images/services/digital-marketing-seo.png", imageAlt: "Digital marketer reviewing paid campaign performance and audience analytics." },
       { title: "SEO & Search Visibility", description: "I improve how people find your business through technical SEO, on-page improvements, and a stronger foundation for long-term search visibility.", offerings: ["Technical SEO", "On-page SEO", "Search visibility"], image: "/assets/images/services/digital-marketing-seo.png", imageAlt: "Search optimization and keyword performance dashboards for improving search visibility." }
@@ -186,7 +187,7 @@ export const defaultSiteContent: SiteContent = {
     ctaLabel: "Discuss an idea",
     ctaHref: "#contact",
     steps: [
-      { title: "Discover the real constraint", description: "I understand your goals, users, and constraints—so we focus on what really matters.", image: "/assets/images/work-process/discover-collaboration.png", imageAlt: "Two people discussing an idea while working together at a laptop." },
+      { title: "Discover the real constraint", description: "I understand your goals, users, and constraints so we focus on what really matters.", image: "/assets/images/work-process/discover-collaboration.png", imageAlt: "Two people discussing an idea while working together at a laptop." },
       { title: "Design the clear path", description: "I plan the solution, create clean designs and architecture, and align on the best approach.", image: "/assets/images/work-process/design-planning.png", imageAlt: "A developer thoughtfully reviewing a project dashboard and task flow." },
       { title: "Build and refine", description: "I develop, test, and iterate with your feedback to ship a polished, maintainable product.", image: "/assets/images/work-process/build-and-refine.png", imageAlt: "A developer building and refining an application with a deployment checklist and launch rocket." }
     ]
@@ -195,16 +196,16 @@ export const defaultSiteContent: SiteContent = {
     eyebrow: "Client feedback",
     title: "Good work is better when it makes a difference.",
     intro: "A few words from people I’ve worked with.",
-    demoIntro: "Examples below show how approved feedback will appear. Real submissions are only published after admin approval.",
+    demoIntro: "See how thoughtful communication, reliable delivery, and attention to detail make a difference.",
     feedbackPrompt: "Have we worked together? Your feedback is welcome.",
     feedbackButton: "Give your feedback",
     formEyebrow: "Your feedback",
     formTitle: "Tell me how it went.",
     formDescription: "Your submission will be reviewed by admin before it is shown publicly.",
     demos: [
-      { name: "Jordan Lee", role: "Small business owner · Demo", content: "Communication was clear from the start, and I always knew what to expect next. The whole process felt thoughtful and well organized." },
-      { name: "Maya Patel", role: "Startup founder · Demo", content: "I felt listened to throughout and appreciated how feedback was handled. It was a smooth, collaborative experience from beginning to end." },
-      { name: "Chris Morgan", role: "Independent consultant · Demo", content: "The attention to detail and steady communication made working together easy. I felt confident and supported at every step." }
+      { name: "Aarav Sharma", role: "Small Business Owner", content: "Communication was clear from the start, and I always knew what to expect next. The whole process felt thoughtful and well organized." },
+      { name: "Priya Verma", role: "Startup Founder", content: "I felt listened to throughout and appreciated how feedback was handled. It was a smooth, collaborative experience from beginning to end." },
+      { name: "Rohan Gupta", role: "Independent Consultant", content: "The attention to detail and steady communication made working together easy. I felt confident and supported at every step." }
     ]
   },
   contact: {
@@ -398,6 +399,7 @@ const fallbackProjects: ProjectContent[] = [
 const fallbackSocials: SocialContent = {
   github: "https://github.com/AlexZx-05",
   linkedin: "https://www.linkedin.com/in/deepaksha1/",
+  x: "https://x.com/ALEX49411254",
   whatsapp: "https://wa.me/916203551365",
   instagram: "https://www.instagram.com/pinocchio_zx?igsh=d2tnYW11cmhzcG9w",
   email: "mailto:sharmad7930@gmail.com"
@@ -427,6 +429,21 @@ function normalizeTags(tags: unknown): string[] {
   }
 
   return [];
+}
+
+export function normalizeWhatsAppUrl(value: string) {
+  const trimmed = value.trim();
+  if (!trimmed) return fallbackSocials.whatsapp;
+
+  try {
+    const url = new URL(trimmed);
+    if (url.protocol === "https:" || url.protocol === "http:") return url.protocol === "http:" ? `https://${url.host}${url.pathname}${url.search}` : url.href;
+  } catch {
+    const digits = trimmed.replace(/[^\d]/g, "");
+    if (digits) return `https://wa.me/${digits}`;
+  }
+
+  return fallbackSocials.whatsapp;
 }
 
 function mapProject(project: Record<string, unknown>, index = 0): ProjectContent {
@@ -505,7 +522,8 @@ export async function getPortfolioContent() {
         ? {
             github: String(socials.github || fallbackSocials.github),
             linkedin: String(socials.linkedin || fallbackSocials.linkedin),
-            whatsapp: String(socials.whatsapp || fallbackSocials.whatsapp),
+            x: String(socials.x || fallbackSocials.x),
+            whatsapp: normalizeWhatsAppUrl(String(socials.whatsapp || fallbackSocials.whatsapp)),
             instagram: String(socials.instagram || fallbackSocials.instagram),
             email: String(socials.email || fallbackSocials.email)
           }

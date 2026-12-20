@@ -6,6 +6,19 @@ const otpLifetimeMs = 10 * 60 * 1000;
 const maxOtpAttempts = 5;
 const resendCooldownMs = 60 * 1000;
 
+type AdminOtpRecord = {
+  _id: string;
+  codeHash: string;
+  requestedAt: Date;
+  expiresAt: Date;
+  consumedAt?: Date;
+  attempts: number;
+};
+
+function otpCollection(db: Awaited<ReturnType<typeof getDb>>) {
+  return db.collection<AdminOtpRecord>(otpCollectionName);
+}
+
 function getSecret() {
   const secret = process.env.NEXTAUTH_SECRET;
   if (!secret) throw new Error("Missing NEXTAUTH_SECRET environment variable.");
@@ -28,9 +41,10 @@ export async function storeAdminOtp(email: string, otp: string) {
   const now = new Date();
   const cooldownBoundary = new Date(now.getTime() - resendCooldownMs);
   const db = await getDb();
+  const collection = otpCollection(db);
 
   try {
-    const result = await db.collection(otpCollectionName).updateOne(
+    const result = await collection.updateOne(
       {
         _id: email,
         $or: [
@@ -61,7 +75,7 @@ export async function storeAdminOtp(email: string, otp: string) {
 
 export async function invalidateAdminOtp(email: string) {
   const db = await getDb();
-  await db.collection(otpCollectionName).updateOne(
+  await otpCollection(db).updateOne(
     { _id: email },
     {
       $set: { expiresAt: new Date(), consumedAt: new Date() },
@@ -74,7 +88,7 @@ export async function consumeAdminOtp(email: string, otp: string) {
   if (!/^\d{6}$/.test(otp)) return false;
 
   const db = await getDb();
-  const collection = db.collection(otpCollectionName);
+  const collection = otpCollection(db);
   const now = new Date();
   const record = await collection.findOne({
     _id: email,

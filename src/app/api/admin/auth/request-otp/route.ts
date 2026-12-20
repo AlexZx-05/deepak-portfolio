@@ -6,8 +6,23 @@ import {
   normalizeAdminEmail,
   storeAdminOtp
 } from "../../../../../lib/adminOtp";
+import { consumeRateLimit, getIpAddress, getPublicRateLimit } from "../../../../../lib/rateLimit";
+import { readJsonWithLimit } from "../../../../../lib/requestValidation";
 
 export async function POST(request: NextRequest) {
+  const rateLimit = getPublicRateLimit("auth");
+  const rateResult = await consumeRateLimit({
+    key: `auth:${getIpAddress(request)}`,
+    limit: rateLimit.limit,
+    windowMs: rateLimit.windowMs
+  });
+  if (!rateResult.allowed) {
+    return NextResponse.json(
+      { error: "Too many sign-in code requests. Please wait before trying again." },
+      { status: 429, headers: { "Retry-After": String(rateResult.retryAfterSeconds) } }
+    );
+  }
+
   const configuredEmail = process.env.ADMIN_EMAIL;
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.ADMIN_OTP_FROM_EMAIL || process.env.CONTACT_FROM_EMAIL || "Portfolio <onboarding@resend.dev>";
@@ -20,12 +35,9 @@ export async function POST(request: NextRequest) {
   }
 
   const email = normalizeAdminEmail(configuredEmail);
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "Enter the admin email address to request a sign-in code." }, { status: 400 });
-  }
+  const parsed = await readJsonWithLimit(request, 16 * 1024);
+  if ("error" in parsed) return parsed.error;
+  const body = parsed.body;
   const requestedEmail = body && typeof body === "object" && "email" in body && typeof body.email === "string"
     ? normalizeAdminEmail(body.email)
     : "";

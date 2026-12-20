@@ -1,11 +1,10 @@
-import { NextResponse } from "next/server";
-import { requireAdmin } from "../../../../lib/adminApi";
+import { NextResponse, type NextRequest } from "next/server";
+import { guardAdminRequest } from "../../../../lib/adminApi";
 import { getDb } from "../../../../lib/mongodb";
 
-export async function GET() {
-  if (!(await requireAdmin())) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+export async function GET(request: NextRequest) {
+  const adminResponse = await guardAdminRequest(request);
+  if (adminResponse) return adminResponse;
 
   const db = await getDb();
   const [totalVisits, topSections, countries] = await Promise.all([

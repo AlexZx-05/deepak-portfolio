@@ -8,11 +8,11 @@ export const metadata = {
 };
 
 export default async function ProjectsPage() {
-  const { projects, siteContent } = await getPortfolioContent();
+  const { projects, socials, siteContent } = await getPortfolioContent();
 
   return (
     <>
-      <Navbar navigation={siteContent.navigation} sections={siteContent.sections} />
+      <Navbar navigation={siteContent.navigation} sections={siteContent.sections} socials={socials} />
       <main className="projects-page">
         <section className="section projects-index-hero">
           <div className="container">

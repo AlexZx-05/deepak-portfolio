@@ -109,8 +109,9 @@ export default function DeveloperActivityTicker() {
       <style>{`
         .developer-activity-ticker {
           position:absolute;
-          left:clamp(1rem, 3vw, 2.25rem);
-          right:clamp(1rem, 3vw, 2.25rem);
+          left:50%;
+          right:auto;
+          width:min(calc(100% - 96px), 1400px);
           bottom:24px;
           z-index:30;
           height:64px;
@@ -123,6 +124,7 @@ export default function DeveloperActivityTicker() {
           box-shadow:0 16px 40px rgba(0,0,0,.28);
           backdrop-filter:blur(14px);
           -webkit-backdrop-filter:blur(14px);
+          transform:translateX(-50%);
         }
         .dat-live {
           flex:0 0 128px;
@@ -144,12 +146,32 @@ export default function DeveloperActivityTicker() {
         }
         .dat-live i { width:7px; height:7px; flex:0 0 auto; border-radius:50%; background:#48d087; box-shadow:0 0 0 4px rgba(72,208,135,.10); animation:datPulse 2s ease-in-out infinite; }
         .dat-track-window {
+          position:relative;
           min-width:0;
           flex:1 1 auto;
           height:100%;
           overflow:hidden;
         }
+        .dat-track-window::before,.dat-track-window::after {
+          content:"";
+          position:absolute;
+          top:0;
+          bottom:0;
+          z-index:1;
+          width:28px;
+          pointer-events:none;
+        }
+        .dat-track-window::before {
+          left:0;
+          background:linear-gradient(90deg,rgba(16,16,16,.98),rgba(16,16,16,0));
+        }
+        .dat-track-window::after {
+          right:0;
+          background:linear-gradient(270deg,rgba(16,16,16,.98),rgba(16,16,16,0));
+        }
         .dat-track {
+          position:relative;
+          z-index:0;
           width:max-content;
           height:100%;
           display:flex;
@@ -177,6 +199,11 @@ export default function DeveloperActivityTicker() {
         @keyframes datMarquee { to { transform:translateX(-50%); } }
         @keyframes datPulse { 0%,100% { box-shadow:0 0 0 4px rgba(72,208,135,.10); } 50% { box-shadow:0 0 0 7px rgba(72,208,135,.03); } }
         @keyframes datFloat { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-2px); } }
+        @media (min-width:768px) and (max-width:1023.98px) {
+          .developer-activity-ticker {
+            width:calc(100% - 56px);
+          }
+        }
         @media (max-width:767.98px) {
           .developer-activity-ticker {
             order:3;
@@ -185,24 +212,23 @@ export default function DeveloperActivityTicker() {
             right:auto;
             bottom:auto;
             width:auto;
-            margin:.25rem .75rem calc(env(safe-area-inset-bottom) + .75rem);
+            margin:.25rem 16px calc(env(safe-area-inset-bottom) + .75rem);
             height:52px;
             border-radius:7px;
+            transform:none;
           }
           .dat-live { flex-basis:108px; width:108px; font-size:.66rem; }
           .dat-track-window { max-width:calc(100% - 108px); }
           .dat-building { flex:0 0 auto; min-width:max-content; }
           .dat-track { gap:0; animation-duration:32s; }
-          .dat-track-group > :not(.dat-building):not(.dat-divider):not(.dat-github):not(.dat-loading):not(.dat-tech) { display:none; }
+          .dat-track-group > .dat-divider,
+          .dat-track-group > .dat-github,
+          .dat-track-group > .dat-loading { display:none; }
           .dat-track-group { gap:.8rem; padding-right:.8rem; }
           .dat-building { font-size:.68rem; }
-          .dat-github { display:none; }
-          .dat-loading { display:none; }
-          .dat-tech { display:none; }
-          .dat-divider { display:none; }
           .dat-tech { height:26px; font-size:.66rem; }
           .dat-tech b { width:19px; height:19px; }
-          .dat-divider { height:20px; }
+          .dat-track-window::before,.dat-track-window::after { width:20px; }
         }
         @media (prefers-reduced-motion:reduce) {
           .dat-track,.dat-live i,.dat-tech { animation:none; }

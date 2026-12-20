@@ -48,21 +48,20 @@ export default function TestimonialSection({ testimonials, content }: { testimon
   return (
     <section className="section testimonial-section" id="testimonials">
       <div className="container">
-        <div className="section-heading">
+        <div className="section-heading testimonial-section-heading">
           <div>
-            <p className="eyebrow">{content.eyebrow}</p>
-            <h2>{content.title}</h2>
-            <p className="section-intro">
-              {testimonials.length
-                ? content.intro
-                : content.demoIntro}
-            </p>
+            <p className="eyebrow">CLIENT FEEDBACK</p>
+            <h2>
+              <span className="testimonial-heading-line">Good work is better when</span>
+              {" "}<span className="testimonial-heading-line">it makes <em>a difference.</em></span>
+            </h2>
+            <p className="section-intro">See how thoughtful communication, reliable delivery, and attention to detail make a difference.</p>
           </div>
         </div>
 
         <div className="testimonial-content">
           <div className="testimonial-list" aria-live="polite">
-            {testimonials.length ? testimonials.map((testimonial) => (
+            {testimonials.length ? testimonials.slice(0, 3).map((testimonial) => (
               <article className="testimonial-card" key={testimonial.id}>
                 <div className="testimonial-rating" aria-label={`${testimonial.rating} out of 5 stars`}>
                   {"★".repeat(testimonial.rating)}
@@ -70,21 +69,24 @@ export default function TestimonialSection({ testimonials, content }: { testimon
                 </div>
                 <blockquote>{testimonial.content}</blockquote>
                 <div className="testimonial-author">
-                  <strong>{testimonial.name}</strong>
-                  {testimonial.role ? <span>{testimonial.role}</span> : null}
+                  <div className="testimonial-avatar" aria-hidden="true">{getInitials(testimonial.name)}</div>
+                  <div className="testimonial-author-copy">
+                    <strong>{testimonial.name}</strong>
+                    {testimonial.role ? <span>{testimonial.role}</span> : null}
+                  </div>
                 </div>
               </article>
             )) : (
               content.demos.map((testimonial, index) => (
                 <article className="testimonial-card testimonial-demo" key={`${testimonial.name}-${index}`}>
-                  <div className="testimonial-demo-header">
-                    <div className="testimonial-rating" aria-label="Demo five star rating">{"★".repeat(5)}</div>
-                    <span className="testimonial-demo-label">Demo</span>
-                  </div>
+                  <div className="testimonial-rating" aria-label="Five star placeholder rating">{"★".repeat(5)}</div>
                   <blockquote>“{testimonial.content}”</blockquote>
                   <div className="testimonial-author">
-                    <strong>{testimonial.name}</strong>
-                    <span>{testimonial.role}</span>
+                    <div className="testimonial-avatar" aria-hidden="true">{getInitials(testimonial.name)}</div>
+                    <div className="testimonial-author-copy">
+                      <strong>{testimonial.name}</strong>
+                      <span>{testimonial.role}</span>
+                    </div>
                   </div>
                 </article>
               ))
@@ -93,7 +95,13 @@ export default function TestimonialSection({ testimonials, content }: { testimon
 
           {!isFeedbackOpen ? (
             <div className="testimonial-feedback-cta">
-              <p>{content.feedbackPrompt}</p>
+              <div className="testimonial-feedback-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3v-3.5A3 3 0 0 1 2 15V7a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v8Z" /><circle cx="8" cy="11" r=".7" /><circle cx="12" cy="11" r=".7" /><circle cx="16" cy="11" r=".7" /></svg>
+              </div>
+              <div className="testimonial-feedback-copy">
+                <strong>Have we worked together?</strong>
+                <span>Your feedback is welcome.</span>
+              </div>
               <button className="btn btn-primary" type="button" onClick={() => setIsFeedbackOpen(true)}>
                 {content.feedbackButton} <span aria-hidden="true">↗</span>
               </button>
@@ -116,6 +124,10 @@ export default function TestimonialSection({ testimonials, content }: { testimon
                 <label>
                   <span>Your role or company <small>(optional)</small></span>
                   <input name="role" type="text" maxLength={100} autoComplete="organization-title" placeholder="e.g. Founder, Acme Studio" />
+                </label>
+                <label>
+                  <span>Project or service <small>(optional)</small></span>
+                  <input name="project" type="text" maxLength={120} placeholder="e.g. Portfolio website or web application" />
                 </label>
                 <label>
                   <span>Your experience</span>
@@ -150,4 +162,8 @@ export default function TestimonialSection({ testimonials, content }: { testimon
       </div>
     </section>
   );
+}
+
+function getInitials(name: string) {
+  return name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
 }

@@ -18,12 +18,14 @@ Restart the development server after changing `.env.local`. On the admin sign-in
 These integrations are optional and can be left blank if you do not use the related feature:
 
 - `GROQ_API_KEY`: [Groq Console](https://console.groq.com/keys). Enables the site AI chat and AI-generated project drafts from GitHub READMEs.
-- `GITHUB_TOKEN`: [GitHub personal access tokens](https://github.com/settings/personal-access-tokens). Optional; raises the GitHub API rate limit for repository browsing and importing.
+- `GITHUB_TOKEN`: [GitHub personal access tokens](https://github.com/settings/personal-access-tokens). Keep this server-side in `.env.local` (never use a `NEXT_PUBLIC_` prefix or commit the token). It authenticates the GitHub GraphQL request used to retrieve pinned repositories.
 - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET`: [Cloudinary Console](https://console.cloudinary.com/). Enable admin image uploads.
 
 ## GitHub project publishing
 
-Set `GITHUB_USERNAME` (or the GitHub username in Admin → GitHub Settings) and optionally `GITHUB_TOKEN` in `.env.local`. A token is recommended to avoid GitHub's lower unauthenticated API rate limit. Set `GROQ_API_KEY` to draft project copy from each repository README when importing.
+Set `GITHUB_USERNAME=AlexZx-05` and `GITHUB_TOKEN` in `.env.local` to retrieve up to six pinned repositories and their language, visibility, homepage, stars, forks, and update date through GitHub GraphQL. The API route keeps the token on the server and never includes it in browser responses. Without a token, the route reads the public pinned cards directly from the GitHub profile page, avoiding the REST API's unauthenticated rate limit; fields not present on that page are omitted. If GitHub cannot confirm the pins, the page shows a retryable error instead of incorrectly reporting an empty list. Restart the development server after changing `.env.local`.
+
+The GitHub Activity section's Refresh button requests current repository data without reloading the page. Set `GROQ_API_KEY` to draft project copy from each repository README when importing.
 
 In Admin → Projects, refresh the GitHub repository list and select **Import project**. Imports are stored as hidden drafts so they are not published before review. AI drafts the project title, description, overview, problem/solution details, features, tags, and documentation URL when those details are available in the README. Review and edit the draft in the Projects editor, add a cover image if desired, then use the importer visibility and pin controls to publish it. Repositories not imported from GitHub do not appear on public project pages.
 

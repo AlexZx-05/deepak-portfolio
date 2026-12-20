@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import crypto from "crypto";
-import { requireAdmin } from "../../../../lib/adminApi";
+import { guardAdminRequest } from "../../../../lib/adminApi";
 import { getDb } from "../../../../lib/mongodb";
 
 async function uploadToCloudinary(file: File) {
@@ -39,15 +39,20 @@ async function uploadToCloudinary(file: File) {
 }
 
 export async function POST(request: NextRequest) {
-  if (!(await requireAdmin())) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const adminResponse = await guardAdminRequest(request);
+  if (adminResponse) return adminResponse;
 
   const formData = await request.formData();
   const file = formData.get("resume");
 
   if (!(file instanceof File)) {
     return NextResponse.json({ error: "Missing resume PDF" }, { status: 400 });
+  }
+  if (file.type !== "application/pdf") {
+    return NextResponse.json({ error: "Resume must be a PDF file." }, { status: 400 });
+  }
+  if (file.size === 0 || file.size > 10 * 1024 * 1024) {
+    return NextResponse.json({ error: "Resume PDF must be between 1 byte and 10 MB." }, { status: 400 });
   }
 
   const bytes = Buffer.from(await file.arrayBuffer());

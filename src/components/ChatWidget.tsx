@@ -109,7 +109,10 @@ export default function ChatWidget() {
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: text })
+        body: JSON.stringify({
+          message: text,
+          history: messages.slice(-10).map((message) => ({ role: message.role, text: message.text }))
+        })
       });
       const data: { reply?: string; error?: string } = await response.json();
 

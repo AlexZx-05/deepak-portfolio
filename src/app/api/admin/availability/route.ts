@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { requireAdmin } from "../../../../lib/adminApi";
+import { guardAdminRequest } from "../../../../lib/adminApi";
+import { readJsonWithLimit } from "../../../../lib/requestValidation";
 import { getDb } from "../../../../lib/mongodb";
 
 export async function GET() {
@@ -9,15 +10,25 @@ export async function GET() {
 }
 
 export async function PUT(request: NextRequest) {
-  if (!(await requireAdmin())) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const adminResponse = await guardAdminRequest(request);
+  if (adminResponse) return adminResponse;
 
-  const body = await request.json();
+  const parsed = await readJsonWithLimit(request, 16 * 1024);
+  if ("error" in parsed) return parsed.error;
+  const body = parsed.body;
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return NextResponse.json({ error: "Invalid availability payload." }, { status: 400 });
+  }
+  const source = body as Record<string, unknown>;
+  const text = typeof source.text === "string" ? source.text.trim() : "";
+  const status = typeof source.status === "string" ? source.status : "";
+  if (text.length > 120 || !["available", "busy", "hidden"].includes(status) || typeof source.visible !== "boolean") {
+    return NextResponse.json({ error: "Invalid availability settings." }, { status: 400 });
+  }
   const db = await getDb();
   await db.collection("settings").updateOne(
     { key: "availability" },
-    { $set: { ...body, key: "availability", updatedAt: new Date() } },
+    { $set: { text, status, visible: source.visible, key: "availability", updatedAt: new Date() } },
     { upsert: true }
   );
   return NextResponse.json({ ok: true });

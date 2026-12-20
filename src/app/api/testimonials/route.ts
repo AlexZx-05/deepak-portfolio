@@ -1,17 +1,28 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getDb } from "../../../lib/mongodb";
+import { consumeRateLimit, getIpAddress, getPublicRateLimit } from "../../../lib/rateLimit";
+import { readJsonWithLimit } from "../../../lib/requestValidation";
 
 const maxNameLength = 80;
 const maxRoleLength = 100;
 const maxContentLength = 1200;
 
 export async function POST(request: NextRequest) {
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "Submit a valid testimonial." }, { status: 400 });
+  const rateLimit = getPublicRateLimit("testimonials");
+  const rateResult = await consumeRateLimit({
+    key: `testimonial:${getIpAddress(request)}`,
+    limit: rateLimit.limit,
+    windowMs: rateLimit.windowMs
+  });
+  if (!rateResult.allowed) {
+    return NextResponse.json(
+      { error: "Too many testimonial submissions. Please wait before trying again." },
+      { status: 429, headers: { "Retry-After": String(rateResult.retryAfterSeconds) } }
+    );
   }
+  const parsed = await readJsonWithLimit(request, 16 * 1024);
+  if ("error" in parsed) return parsed.error;
+  const body = parsed.body;
 
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     return NextResponse.json({ error: "Submit a valid testimonial." }, { status: 400 });

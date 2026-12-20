@@ -1,12 +1,11 @@
 import { ObjectId } from "mongodb";
 import { NextResponse, type NextRequest } from "next/server";
-import { requireAdmin } from "../../../../lib/adminApi";
+import { guardAdminRequest } from "../../../../lib/adminApi";
 import { getDb } from "../../../../lib/mongodb";
 
-export async function GET() {
-  if (!(await requireAdmin())) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+export async function GET(request: NextRequest) {
+  const adminResponse = await guardAdminRequest(request);
+  if (adminResponse) return adminResponse;
 
   const db = await getDb();
   const messages = await db.collection("messages").find({}).sort({ createdAt: -1 }).toArray();
@@ -14,9 +13,8 @@ export async function GET() {
 }
 
 export async function PATCH(request: NextRequest) {
-  if (!(await requireAdmin())) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const adminResponse = await guardAdminRequest(request);
+  if (adminResponse) return adminResponse;
 
   const body = await request.json();
   const db = await getDb();
@@ -28,9 +26,8 @@ export async function PATCH(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
-  if (!(await requireAdmin())) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const adminResponse = await guardAdminRequest(request);
+  if (adminResponse) return adminResponse;
 
   const id = request.nextUrl.searchParams.get("id");
   if (!id) {

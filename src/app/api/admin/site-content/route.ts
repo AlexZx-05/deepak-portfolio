@@ -1,12 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { requireAdmin } from "../../../../lib/adminApi";
+import { guardAdminRequest } from "../../../../lib/adminApi";
 import { normalizeSiteContent } from "../../../../lib/content";
+import { readJsonWithLimit } from "../../../../lib/requestValidation";
 import { getDb } from "../../../../lib/mongodb";
 
-export async function GET() {
-  if (!(await requireAdmin())) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+export async function GET(request: NextRequest) {
+  const adminResponse = await guardAdminRequest(request);
+  if (adminResponse) return adminResponse;
 
   const db = await getDb();
   const setting = await db.collection("settings").findOne({ key: "siteContent" });
@@ -14,11 +14,12 @@ export async function GET() {
 }
 
 export async function PUT(request: NextRequest) {
-  if (!(await requireAdmin())) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const adminResponse = await guardAdminRequest(request);
+  if (adminResponse) return adminResponse;
 
-  const body: unknown = await request.json();
+  const parsed = await readJsonWithLimit(request, 512 * 1024);
+  if ("error" in parsed) return parsed.error;
+  const body = parsed.body;
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     return NextResponse.json({ error: "Site content must be a JSON object." }, { status: 400 });
   }

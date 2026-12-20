@@ -83,7 +83,7 @@ export default function AdminDashboard() {
         {active === "testimonials" ? <TestimonialModeration /> : null}
         {active === "ai" ? <SettingEditor settingKey="aiPrompt" title="AI System Prompt" fields={["prompt"]} /> : null}
         {active === "github" ? <SettingEditor settingKey="github" title="GitHub Settings" fields={["username"]} /> : null}
-        {active === "socials" ? <SettingEditor settingKey="socials" title="Social Profiles" fields={["github", "linkedin", "whatsapp", "instagram", "email"]} /> : null}
+        {active === "socials" ? <SettingEditor settingKey="socials" title="Social Profiles" fields={["github", "linkedin", "x", "whatsapp", "instagram", "email"]} /> : null}
         {active === "analytics" ? <AnalyticsPanel /> : null}
         {active === "resume" ? <ResumeUpload /> : null}
       </section>

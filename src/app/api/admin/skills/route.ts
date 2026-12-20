@@ -1,7 +1,9 @@
 import type { NextRequest } from "next/server";
-import { deleteCollectionItem, listCollection, saveCollectionItem } from "../../../../lib/adminApi";
+import { deleteCollectionItem, guardAdminRequest, listCollection, saveCollectionItem } from "../../../../lib/adminApi";
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  const adminResponse = await guardAdminRequest(request);
+  if (adminResponse) return adminResponse;
   return listCollection("skills");
 }
 
